@@ -1,66 +1,103 @@
-Importing the Assets
-====================
+Program Structure
+=================
+
+## Model ##
+* graph of interconnected `DVDAsset` instances or subclasses thereof
+* transform the graph so it serializes to the JSON payload for the JavaScript DVD virtual machine
+* `NSOperation` instances visit the graph and manipulate it in multiple phases
+* `NSOperation` subclasses implement per-phase protocols
+* `NSOperationQueue` collects visitors for processing and progress reporting during DVD reading (phase 1) and encoding (phase 4)
+
+## Phases ##
+1. create and connect model objects from [libdvdread](http://git.videolan.org/?p=libdvdread.git) data
+2. beautify and optimize object graph and generate UI
+3. manipulate the graph to reflect user input
+4. encode assets and create JavaScript for iTunes Extras package
+
+## User Interface ##
+* user interaction happens between phases 2 and 3
+* `NSDocument` window represents DVD
+* implement autosave to remain persistent across restarts
+* document window holds a scrollable vertical `NSStackView` on white background
+* graph visitors can add new views in phase 2
+* views are ordered in the stack view according to an internal priority
+* to structure the UI, views can employ [disclosure](http://stackoverflow.com/questions/19687914), defaulting to either opened or closed depending on the likelihood of user interest
+* graph visitors can generate notes, warnings, and errors in phases 1 and 2, which will be shown at the top of the stack view
+* separated by a gray line from the scrollable stack view, the document window footer contains the button to start encoding
+* during encoding, the document window collapses to a progress bar, a cancel button, and a disclosure button for details
+* notes, warnings, and errors generated during phases 3 and 4 are added to the details view
+* auto-open the details when an error occurs
+
+Encoding the Assets
+===================
 
 ## General ##
-* use [libdvdread](http://www.dtek.chalmers.se/groups/dvd/downloads.shtml)
 * follow PGC structures to access the MPEG program streams
-* convert to H.264 video and AAC/AC3 audio in an M4V container
-* use [Handbrake](http://handbrake.fr/) for encoding
-* use [Subler](https://bitbucket.org/galad87/subler) for muxing and metadata manipulation
-* merge into one feature if the movie is split across two DVDs
+* connect encoder tools using virtual files: intercept where they read data
 
 ## Video ##
-* H.264 High Profile Level 4.1 using Handbrake
+* H.264 High Profile Level 4.1 using [Handbrake](http://handbrake.fr/)
 * CFR 23 and the [slow speed preset](http://git.videolan.org/?p=x264.git;a=blob;f=common/common.c;hb=HEAD)
 * video frame should be maximally cropped, do not encode any black borders (done by Handbrake)
 * make sure x264 embeds a VUI header stating the correct color space (auto detect PAL vs. NTSC DVDs)
 * always enable Handbrake's [decomb](https://trac.handbrake.fr/wiki/Decomb) deinterlacer
-* stills should be converted to JPEG instead of M4V
+
+## Audio ##
+* AAC-128 using Handbrake
+* Handbrake uses the CoreAudio engine on the Mac for better quality
+* include 5.1-AC3-streams for selected languages (auto-select current locale, remember selection)
+* only one AAC track for menu videos
+* ignore DTS tracks entirely, they are rare and big and not supported by iTunes or iOS
+
+## Muxing ##
+* combine to M4V container using [Subler](https://bitbucket.org/galad87/subler)
+* insert chapters for PGs
+* add a chapter picture track
+
+## Subtitles ##
+* the standard MPV-way to do subtitles is as a text track
+* Subler employs [Tesseract](https://github.com/tesseract-ocr) for OCR
+* superfluous subtitles for letterboxed or pan/scan display can be dropped, we only use widescreen mode
+* some subtitles are mandatory, e.g. the elvish dialogs in Lord of the Rings
+* DVD menus are also implemented with subtitle layers, but need to be translated to PNG overlays
+
+## Metadata ##
+* use Subler for metadata manipulation
+* jacket picture as primary artwork (600x900 pixels)
+* assets from one DVD package need to have the same album name
+* extra videos not exposed as library assets also need a name to show in iTunes display: must be entered by user
+
+## Open Problem: Multiangle ##
 * multiangle and stories (multiple cuts of one film stored on DVD by reusing VOBUS from multiple PGCs) must be handled in multiple files
 * in mixed-angle videos, video 1 is always there, but all other angles only sporadically
 * one main file for the common case, mix in auxiliary files as needed
 * patch together at playback time using iTunes' playlist feature (set startChapterIndex, stopChapterIndex, startTimeOffset, stopTimeOffset attributes in playback metadata)
 * user has no control for changing the angle, make sure the menu allows access to everything
 
-## Audio ##
-* AAC-128 using Handbrake
-* Handbrake uses the CoreAudio engine on the Mac for better quality
-* include 5.1-AC3-streams for selected languages
-* only one AAC track for menu videos, either standalone (still menus) or as part of the menu video (animated menus)
-* ignore DTS tracks entirely, they are rare and big and not supported by iTunes or iOS
-* display a message overlay if a missing audio track is selected in the DVD audio menu
-
-## Subtitles ##
-* some subtitles are mandatory, e.g. the elvish dialogs in Lord of the Rings
+## Other Open Problems ##
+* merge assets when movies are spread across two DVDs, e.g. the Special Edition of “The Lord of the Rings”
 * some subtitles are non-textual, e.g. the animated commentary silhouettes on the Ghostbusters DVD
-* DVD menus are also implemented with subtitle layers
-* the standard iTunes-way to do subtitles is as a text track
-* [Subler](https://bitbucket.org/galad87/subler) employs [Terreract](https://github.com/tesseract-ocr) for OCR
-* superfluous subtitles for letterboxed or pan/scan display can be dropped, we only use widescreen mode
-* use PNGs for animated subtitles and other non-textual subtitles
+* use PNGs for animated subtitles and other non-textual subtitles?
 * rare non-textual overlays done with subtitles could also be burned into the picture (clever heuristics needed)
-
-## Chapters ##
-* insert chapters for PGs
-* add a chapter picture track with Subler
 
 Playback Logic
 ==============
 
 ## General ##
 * implement a generic DVD virtual machine in JavaScript
-* convert the command structure of the specifc DVD to JavaScript objects plugging into the generic VM
+* convert the command structure of the specifc DVD to JSON objects plugging into the generic VM
 * semi-broken DVDs might need manual tweaking of the resulting JavaScript code (patches)
 * translate VTS to feature movies and VTSM/VMGM to menus with HTML5-video
+
+## Beautification ##
 * ignore the VTS/TT/PTT superstructure completely and resolve all jumps through those at compile-time
 * eliminate jump-pad PGCs with no content
-* I would like to ignore prohibition flags wherever possible
-* I also want to enable the user to drop copyright warnings and other stuff preceding the main menu and following the main feature (heuristic with manual override)
-* iTunes' JavaScript interface cannot preselect an audio/subtitle track (filed an [enhancement request](rdar://problem/8587452) with Apple)
-* intermediate solution: overlay a note to the user, which track to switch to
+* circumvent prohibition flags wherever possible
+* enable the user to drop copyright warnings and other stuff preceding the main menu and following the main feature (heuristic with manual override)
 
 ## DVD Menus ##
 * use an HTML5 video tag for the backdrop
+* highlights are subtitles, translate to PNG overlays
 * some DVDs allow menu control with number keys
 * Do we want to support that? How is the number offset configured?
 * some DVDs circumvent the hotspots-limit with multiple interwoven menus, we should aggregate this into one menu
@@ -73,27 +110,16 @@ Playback Logic
 * stay in menu mode for features with interactive playback
 * when playing the feature, check if the interactivity is actually enabled (might be a bonus feature)
 
-## Unclear DVD-Features ##
-* VOBU pause
-* presentation conditions
-
-## iTunes Findings ##
-* setVisibleHUDParts()
-* currentChapter, currentPlayingTrack
-
-Metadata
-========
-
-## Tagging ##
-* assets are recognized by their XID tag
+## Linking Library Assets ##
+* iTunes Extras packages can expose multiple videos as library assets
+* iTunes library assets are recognized by their XID tag
 * the namespace is closed, only testing XIDs are available for public use
 * I plan to hijack a DVD2ITE namespace, followed by the UUID XID-scheme
 * adding a movie with a XID but without a content ID triggers a bug in iTunes (filed a [bug report](rdar://problem/8691996) with Apple)
 * content ID scheme: 0x7??????? (with random nibbles for the '?'), iTunes Store currently assigns content IDs bottom up
-* assets from one DVD package need to have the same album name
-* call the extras package "&lt;movie name&gt; - iTunes Extras"
-* extra videos not exposed as library assets also need a name to show in iTunes display: must be entered by user
-* iTunes Extras packages can expose multiple videos as library assets
 
-## Artwork ##
-* jacket picture as primary artwork (600x900 pixels)
+## Open Problems ##
+* iTunes' JavaScript interface cannot preselect an audio/subtitle track (filed an [enhancement request](rdar://problem/8587452) with Apple)
+* overlay a note to the user? remove the audio and subtitle menus?
+* iTunes findings: setVisibleHUDParts(), currentChapter, currentPlayingTrack
+* unclear DVD features: VOBU pause, presentation conditions
