@@ -86,6 +86,9 @@ Playback Logic
 ## General ##
 * implement a generic DVD virtual machine in JavaScript
 * convert the command structure of the specifc DVD to JSON objects plugging into the generic VM
+* three components: DVD JSON, VM logic, player view
+* option to upgrade older iTunes Extras packages with new VM logic and player files
+* player should work in Safari (HTML5) and iTunes (Extras), later option for an iOS or tvOS app
 * semi-broken DVDs might need manual tweaking of the resulting JavaScript code (patches)
 * translate VTS to feature movies and VTSM/VMGM to menus with HTML5-video
 
@@ -119,6 +122,7 @@ Playback Logic
 * content ID scheme: 0x7??????? (with random nibbles for the '?'), iTunes Store currently assigns content IDs bottom up
 
 ## Open Problems ##
+* accessibility for DVD menus
 * iTunes' JavaScript interface cannot preselect an audio/subtitle track (filed an [enhancement request](rdar://problem/8587452) with Apple)
 * overlay a note to the user? remove the audio and subtitle menus?
 * iTunes findings: setVisibleHUDParts(), currentChapter, currentPlayingTrack
