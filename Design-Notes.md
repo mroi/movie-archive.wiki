@@ -46,6 +46,7 @@ Encoding the Assets
 * AAC-128 using Handbrake
 * Handbrake uses the CoreAudio engine on the Mac for better quality
 * include 5.1-AC3-streams for selected languages (auto-select current locale, remember selection)
+* optional [upmixing from Dolby Pro Logic to 5.1](https://github.com/mroi/video-tools/blob/5c3ad639322a7966fb20579bf2f86e04497cbd2c/dolby_decode.sh)
 * only one AAC track for menu videos
 * ignore DTS tracks entirely, they are rare and big and not supported by iTunes or iOS
 
