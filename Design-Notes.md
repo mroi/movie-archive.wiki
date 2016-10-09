@@ -5,6 +5,7 @@ Program Structure
 * graph of interconnected `DVDAsset` instances or subclasses thereof
 * transform the graph so it serializes to the JSON payload for the JavaScript DVD virtual machine
 * `NSOperation` instances visit the graph and manipulate it in multiple phases
+* find an elegant way to perform pattern matching on the tree to find manipulation points
 * `NSOperation` subclasses implement per-phase protocols
 * `NSOperationQueue` collects visitors for processing and progress reporting during DVD reading (phase 1) and encoding (phase 4)
 
