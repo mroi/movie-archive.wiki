@@ -69,6 +69,7 @@ Encoding the Assets
 * assets from one DVD package need to have the same album name
 * extra videos not exposed as library assets also need a name to show in iTunes display: must be entered by user
 * detect language of entered metadata and autocorrect to [title-style capitalization](https://github.com/mroi/dissertation/blob/master/Bibliography/TitleCase.pl) for English
+* auto-complete metadata from a user-provided CSV file
 
 ## Open Problem: Multiangle ##
 * multiangle and stories (multiple cuts of one film stored on DVD by reusing VOBUS from multiple PGCs) must be handled in multiple files
