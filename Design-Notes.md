@@ -37,24 +37,26 @@ Encoding the Assets
 * connect encoder tools using virtual files: intercept where they read data
 
 ## Video ##
-* H.264 High Profile Level 4.1 using [Handbrake](http://handbrake.fr/)
+* H.264 High Profile Level 4.1 using `libhb` from [Handbrake](http://handbrake.fr/)
 * CFR 23 and the [slow speed preset](http://git.videolan.org/?p=x264.git;a=blob;f=common/common.c;hb=HEAD)
 * video frame should be maximally cropped, do not encode any black borders (done by Handbrake)
 * make sure x264 embeds a VUI header stating the correct color space (auto detect PAL vs. NTSC DVDs)
-* always enable Handbrake's [decomb](https://trac.handbrake.fr/wiki/Decomb) deinterlacer
+* always enable Handbrake's `decomb` deinterlacer with `comb-detect` option
 
 ## Audio ##
 * AAC-128 using Handbrake
 * Handbrake uses the CoreAudio engine on the Mac for better quality
-* include 5.1-AC3-streams for selected languages (auto-select current locale, remember selection)
+* include 5.1-AC3-streams for selected languages (auto-select current locale and original language, remember selection)
 * optional [upmixing from Dolby Pro Logic to 5.1](https://github.com/mroi/video-tools/blob/5c3ad639322a7966fb20579bf2f86e04497cbd2c/dolby_decode.sh)
 * only one AAC track for menu videos
 * ignore DTS tracks entirely, they are rare and big and not supported by iTunes or iOS
 
 ## Muxing ##
 * combine to M4V container using [Subler](https://bitbucket.org/galad87/subler)
+* cut away the UI to turn Subler functionality into a library
 * insert chapters for PGs
 * add a chapter picture track
+* set language of video track according to movie titles
 
 ## Subtitles ##
 * the standard MPV-way to do subtitles is as a text track
@@ -91,16 +93,16 @@ Playback Logic
 * implement a generic DVD virtual machine in JavaScript
 * convert the command structure of the specifc DVD to JSON objects plugging into the generic VM
 * three components: DVD JSON, VM logic, player view
-* option to upgrade older iTunes Extras packages with new VM logic and player files
 * player should work in Safari (HTML5) and iTunes (Extras), later option for an iOS or tvOS app
-* semi-broken DVDs might need manual tweaking of the resulting JavaScript code (patches)
 * translate VTS to feature movies and VTSM/VMGM to menus with HTML5-video
+* semi-broken DVDs might need manual tweaks: integrate a patching system to manipulate the `DVDAsset` graph at the start of phase 2
+* option to upgrade older iTunes Extras packages with new VM logic and player files?
 
 ## Beautification ##
 * ignore the VTS/TT/PTT superstructure completely and resolve all jumps through those at compile-time
 * eliminate jump-pad PGCs with no content
 * circumvent prohibition flags wherever possible
-* enable the user to drop copyright warnings and other stuff preceding the main menu and following the main feature (heuristic with manual override)
+* drop copyright warnings and other stuff preceding the main menu and following the main feature (heuristic with manual patching)
 
 ## DVD Menus ##
 * use an HTML5 video tag for the backdrop
@@ -114,7 +116,7 @@ Playback Logic
 * requires sub-second granularity, if interactive DVD games shall be supported
 * in menus (VMGM/VTSM): use events from the video tag or timed metadata in the video stream
 * in content (VTS): only things with no visual impact are possible
-* stay in menu mode for features with interactive playback
+* stay in menu mode for features with interactive playback?
 * when playing the feature, check if the interactivity is actually enabled (might be a bonus feature)
 
 ## Linking Library Assets ##
@@ -126,6 +128,7 @@ Playback Logic
 * content ID scheme: 0x7??????? (with random nibbles for the '?'), iTunes Store currently assigns content IDs bottom up
 
 ## Open Problems ##
+* upfront scanning of VTS content would take too long, NAV packets in VTS only detected during encoding
 * accessibility for DVD menus
 * iTunes' JavaScript interface cannot preselect an audio/subtitle track (filed an [enhancement request](rdar://problem/8587452) with Apple)
 * overlay a note to the user? remove the audio and subtitle menus?
