@@ -38,10 +38,11 @@ Encoding the Assets
 
 ## Video ##
 * H.264 High Profile Level 4.1 using `libhb` from [Handbrake](http://handbrake.fr/)
-* CFR 23 and the [slow speed preset](http://git.videolan.org/?p=x264.git;a=blob;f=common/common.c;hb=HEAD)
-* video frame should be maximally cropped, do not encode any black borders (done by Handbrake)
+* CRF 23 and the [slow speed preset](http://git.videolan.org/?p=x264.git;a=blob;f=common/common.c;hb=HEAD)
+* video frame should be maximally cropped, do not encode any black borders (Handbrake’s heuristic can be heavy-handed)
 * make sure x264 embeds a VUI header stating the correct color space (auto detect PAL vs. NTSC DVDs)
 * always enable Handbrake's `decomb` deinterlacer with `comb-detect` option
+* detect interlace content and use `decomb` mode `bob` and double frame rate
 
 ## Audio ##
 * AAC-128 using Handbrake
@@ -52,15 +53,14 @@ Encoding the Assets
 * ignore DTS tracks entirely, they are rare and big and not supported by iTunes or iOS
 
 ## Muxing ##
-* combine to M4V container using [Subler](https://bitbucket.org/galad87/subler)
-* cut away the UI to turn Subler functionality into a library
+* combine to M4V container using [Subler](https://bitbucket.org/galad87/subler)’s [MP42Foundation](https://bitbucket.org/galad87/mp42foundation/src) library
 * insert chapters for PGs
 * add a chapter picture track
 * set language of video track according to movie titles
 
 ## Subtitles ##
 * the standard MPV-way to do subtitles is as a text track
-* Subler employs [Tesseract](https://github.com/tesseract-ocr) for OCR
+* Subler employs [Tesseract](https://github.com/tesseract-ocr) for OCR (uses an older version)
 * superfluous subtitles for letterboxed or pan/scan display can be dropped, we only use widescreen mode
 * some subtitles are mandatory, e.g. the elvish dialogs in Lord of the Rings
 * DVD menus are also implemented with subtitle layers, but need to be translated to PNG overlays
