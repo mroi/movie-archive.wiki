@@ -53,14 +53,15 @@ Encoding the Assets
 * ignore DTS tracks entirely, they are rare and big and not supported by iTunes or iOS
 
 ## Muxing ##
-* combine to M4V container using [Subler](https://bitbucket.org/galad87/subler)’s [MP42Foundation](https://bitbucket.org/galad87/mp42foundation/src) library
+* combine to M4V container using [Subler](https://bitbucket.org/galad87/subler)’s [MP42Foundation](https://bitbucket.org/galad87/mp42foundation) library
+* MP42Foundation provides an Objective-C wrapper for [libmp4v2](https://github.com/sergiomb2/libmp4v2)
 * insert chapters for PGs
 * add a chapter picture track
 * set language of video track according to movie titles
 
 ## Subtitles ##
 * the standard MPV-way to do subtitles is as a text track
-* Subler employs [Tesseract](https://github.com/tesseract-ocr) for OCR (uses an older version)
+* MP42Foundation employs [Tesseract](https://github.com/tesseract-ocr) for OCR (uses an older version)
 * superfluous subtitles for letterboxed or pan/scan display can be dropped, we only use widescreen mode
 * some subtitles are mandatory, e.g. the elvish dialogs in Lord of the Rings
 * DVD menus are also implemented with subtitle layers, but need to be translated to PNG overlays
