@@ -3,7 +3,7 @@ Program Structure
 
 ## Model ##
 * graph of interconnected `DVDAsset` instances or subclasses thereof
-* transform the graph so it serializes to the JSON payload for the JavaScript player
+* transform the graph so it serializes to JSONP payload for players
 * goal is a reduced player in the style of modern Extras, not the full DVD feature set
 * represent the model functionality in a library to be explored from a Swift playground
 * `Operation` instances visit the graph and manipulate it in multiple phases
@@ -15,7 +15,7 @@ Program Structure
 1. create and connect model objects from [libdvdread](http://git.videolan.org/?p=libdvdread.git) data
 2. beautify and reduce the object graph and generate UI
 3. update the graph to reflect user input
-4. encode assets and create JavaScript for Extras player
+4. encode assets and create JSONP for Extras player
 
 ## User Interface ##
 * user interaction happens between phases 2 and 3
@@ -91,8 +91,9 @@ Playback Logic
 * currently no need to be TV.app compatible, because support for local Extras was dropped
 * simplified menu structure, focused on playing auxiliary videos and showing image galleries
 * DVD menu images or videos used only as backdrop, actionable menu implemented by player
-* JSON-metadata represents Extras package, generic player consumes this
-* option to later add an iOS or tvOS app
+* JSONP-metadata represents Extras package, generic player consumes this
+* some interactive or state-based DVD-features can use embedded JavaScript
+* option to later add an iOS or tvOS app (using [JavaScriptCore](https://developer.apple.com/documentation/javascriptcore))
 * translate VTS to library movies and use VTSM/VMGM for menus
 
 ## Simplifications ##
